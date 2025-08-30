@@ -360,18 +360,13 @@ void open_loop_drive()
 
 uint32_t millisec()
 {
-
-#ifndef __WIN32
     uint8_t sreg_state = SREG;
     cli();
-#endif
     uint32_t ms;
     ATOMIC_BLOCK(ATOMIC_FORCEON) { ms = milli_seconds; }
-#ifndef __WIN32
     SREG = sreg_state;
     //   SREG = sreg_state; restores interrupt
     // sei();
-#endif
     return ms;
 }
 
@@ -496,20 +491,16 @@ void closed_loop_drive()
 
 void start_timer1()
 {
-#ifndef __WIN32
     uint8_t sreg_state = SREG;
     cli();
-#endif
     TCCR1B |= WGM12;
     OCR1A = TIMER1_COMPARE_MATCH_A;
     OCR1B = 100; // Initial phase delay (adjust dynamically)
     TIMSK1 |= (1 << OCIE1A);
     TCCR1B |= (1 << CS11);
-#ifndef __WIN32
     SREG = sreg_state;
     //   SREG = sreg_state; restores interrupt
     // sei();
-#endif
 }
 
 int main()
@@ -518,9 +509,7 @@ int main()
     set_data_direction();
     apply_clk_prescaler();
     _delay_ms(10);
-#ifndef __WIN32
     sei();
-#endif
     open_loop_drive();
     closed_loop_drive();
     while (1)
